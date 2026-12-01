@@ -1,0 +1,5 @@
+subset,conditions,train_engines,train_split,val_split,test_engines,train_windows,val_windows,life_min,life_mean,life_max
+FD001,1,100,80,20,100,14459,3272,128,206.3,362
+FD002,6,260,208,52,259,37051,9168,128,206.8,378
+FD003,1,100,80,20,100,17754,4066,145,247.2,525
+FD004,6,249,200,49,248,43118,10910,128,246.0,543
