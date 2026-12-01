@@ -1,0 +1,31 @@
+name: tests
+
+on: [push, pull_request]
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install ruff
+
+      - name: Lint
+        run: ruff check src tests --select E9,F
+
+      - name: Download C-MAPSS data
+        run: |
+          mkdir -p data
+          curl -L -o data/CMAPSSData.zip https://data.nasa.gov/docs/legacy/CMAPSSData.zip
+          unzip -q data/CMAPSSData.zip -d data/CMAPSS
+
+      - name: Run tests
+        run: pytest -q
