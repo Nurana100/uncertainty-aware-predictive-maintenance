@@ -1,5 +1,4 @@
 import os
-import numpy as np
 import pandas as pd
 import matplotlib
 matplotlib.use("Agg")
@@ -61,7 +60,7 @@ def operating_conditions(fd="FD002"):
     sample = train.sample(6000, random_state=0)
     labels = d["scaler"].km.predict(sample[["op1", "op2", "op3"]].values)
     fig, ax = plt.subplots(figsize=(5, 3.5))
-    sc = ax.scatter(sample["op1"], sample["op3"], c=labels, s=4, cmap="tab10")
+    ax.scatter(sample["op1"], sample["op3"], c=labels, s=4, cmap="tab10")
     ax.set_xlabel("op1")
     ax.set_ylabel("op3")
     ax.set_title(f"{fd}: {N_CONDITIONS[fd]} operating conditions (KMeans)")
