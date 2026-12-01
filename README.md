@@ -40,7 +40,7 @@ The `data/` folder is not tracked by Git.
 
 ## Approach
 
-1. **Data:** engine-level train/validation split, per-sensor scaling, 30-cycle windows, RUL capped at 125.
+1. **Data:** engine-level train/validation split, per-operating-condition scaling, 30-cycle windows, RUL capped at 125.
 2. **Models:** point-prediction TCN and baselines.
 3. **Uncertainty:** Gaussian and quantile heads, deep ensembles, conformal calibration.
 4. **Decision simulation:** maintenance policies compared under breakdown and service costs.
@@ -57,19 +57,15 @@ The `data/` folder is not tracked by Git.
 | `report/` | IEEE paper |
 | `presentation/` | Slides |
 
----
-
 ## Team
 
 | Module | Owner |
 |---|---|
-| Data | |
-| Models | |
-| Uncertainty | |
-| Decision simulation | |
-| Evaluation, writing, repo | |
-
----
+| Data | Nurana |
+| Models | Huseynali |
+| Uncertainty | Baylar |
+| Decision simulation | Araz |
+| Evaluation, writing, repo | Farah |
 
 ## Reproducing the headline result
 
