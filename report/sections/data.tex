@@ -1,0 +1,28 @@
+\section{Dataset and Preprocessing}
+\label{sec:data}
+
+\subsection{Data}
+We use the NASA C-MAPSS turbofan engine degradation data set~\cite{saxena2008damage}, which contains simulated run-to-failure sensor trajectories for fleets of engines in four subsets (Table~\ref{tab:data}). Each row is one operating cycle with three operational settings and 21 sensor channels. Training engines run until failure; test engines are cut off some time before failure, and the true remaining useful life (RUL) at the cut-off is provided separately. The data set is published by NASA's Prognostics Center of Excellence on the NASA Open Data Portal as a publicly accessible data set; the portal does not specify a licence. We use it for non-commercial academic work.
+
+\begin{table}[t]
+\centering
+\caption{C-MAPSS subsets: operating conditions, fault modes and the number of engines in our engine-level splits.}
+\label{tab:data}
+\begin{tabular}{lcccc}
+\hline
+Subset &
+\shortstack{Operating\\conditions} &
+\shortstack{Fault\\modes} &
+\shortstack{Training / validation\\engines} &
+\shortstack{Test\\engines} \\
+\hline
+FD001 & 1 & 1 & 80 / 20  & 100 \\
+FD002 & 6 & 1 & 208 / 52 & 259 \\
+FD003 & 1 & 2 & 80 / 20  & 100 \\
+FD004 & 6 & 2 & 200 / 49 & 248 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Splits and preprocessing}
+To avoid leakage we split by engine, never by row: 20\% of the training engines of each subset form the validation set (fixed seed 42). The official test sets are used once, for the final numbers. We keep 14 of the 21 sensors; the seven that are constant or nearly constant in FD001 (s1, s5, s6, s10, s16, s18, s19) are dropped, and the same 14 sensors are used for all four subsets. The three operational settings are not given to the model as inputs; they are used only to identify the operating condition. Sensors are standardised separately within each operating condition, using statistics from the training engines only; in FD002 and FD004 the six conditions are found by $k$-means on the three operational settings. Inputs are sliding windows of 30 cycles, labelled with the RUL at the last cycle, and the RUL is capped at 125 cycles. Each test engine is represented by its last 30 cycles; engines with fewer cycles are padded by repeating their first row.
