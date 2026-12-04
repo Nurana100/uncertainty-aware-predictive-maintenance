@@ -29,7 +29,7 @@ class TCN(nn.Module):
         self.net = nn.Sequential(*layers)
         self.head = nn.Linear(hidden, n_out)
 
-    def forward(self, x):                      # x: (batch, time, features)
+    def forward(self, x):                    
         h = self.net(x.transpose(1, 2))
         return self.head(h[:, :, -1])
 
