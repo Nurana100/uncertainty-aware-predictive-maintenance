@@ -5,7 +5,7 @@ from data import prepare, RUL_CAP
 from train_point import TCN
 from uncertainty import pinball
 
-QS = (0.1, 0.5, 0.9)   
+QS = (0.05, 0.5, 0.95)   
 
 def quantile_loss(out, y):
     """out: (batch, 3) = [q10, q50, q90]; 3 pinball itkisinin cəmi."""
@@ -61,7 +61,7 @@ def run(fd, seed=42, epochs=30, batch=256):
     mean, lower, upper = to_cycles(raw_output(model, d["Xte"]))
     cover = np.mean((d["yte"] >= lower) & (d["yte"] <= upper))
     print(f"{fd} best val_pinball {best:.4f} | test_rmse {rmse(mean, d['yte']):.2f} "
-          f"| 80% coverage {cover:.2f} | mean width {np.mean(upper - lower):.1f}")
+          f"| 90% coverage {cover:.2f} | mean width {np.mean(upper - lower):.1f}")
     np.savez(f"runs/quantile_tcn/{fd}_seed{seed}.npz", y_true=d["yte"], mean=mean,
              lower=lower, upper=upper, subset=fd)
 

@@ -51,7 +51,7 @@ def run(fd, seed=42, epochs=30, batch=256):
     print(f"{fd} best val_nll {best:.3f} | test_rmse {rmse(mean, d['yte']):.2f} "
           f"| 90% coverage {cover:.2f} | mean width {np.mean(upper - lower):.1f}")
     np.savez(f"runs/gaussian_tcn/{fd}_seed{seed}.npz", y_true=d["yte"], mean=mean,
-             lower=lower, upper=upper, subset=fd)
+             lower=lower, upper=upper, std=np.exp(0.5 * out[:, 1]) * RUL_CAP, subset=fd)
 
 
     out = raw_output(model, d["Xva"])

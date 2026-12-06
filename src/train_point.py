@@ -71,6 +71,10 @@ def run(fd, seed=42, epochs=30, batch=256):
     nan = np.full_like(mean, np.nan)
     np.savez(f"runs/point_tcn/{fd}_seed{seed}.npz", y_true=d["yte"], mean=mean,
              lower=nan, upper=nan, subset=fd)
+    mean_v = predict(model, d["Xva"])
+    nan_v = np.full_like(mean_v, np.nan)
+    np.savez(f"runs/point_tcn/{fd}_seed{seed}_val.npz", y_true=d["yva"], mean=mean_v,
+             lower=nan_v, upper=nan_v, unit=d["uva"], subset=fd)
 
 
 if __name__ == "__main__":
