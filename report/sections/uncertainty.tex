@@ -1,0 +1,38 @@
+\section{Uncertainty Quantification}
+\label{sec:uncertainty}
+
+A point estimate of the RUL does not say how much it can be trusted, yet a maintenance decision depends on exactly that: servicing too late is far more expensive than servicing a little early. We therefore let every model output a \emph{90\% prediction interval} $[\ell, u]$ in addition to its point estimate, and we judge the intervals by their \emph{coverage} (the fraction of engines whose true RUL lies inside, ideally $0.90$) and their \emph{mean width} (narrower is better at equal coverage). All models share the TCN backbone of Section~\ref{sec:models}; only the output head and the training loss change.
+
+\subsection{Probabilistic heads}
+\textbf{Gaussian head.} The network outputs a mean $\mu(x)$ and a log-variance $\log\sigma^2(x)$ for each window and is trained with the Gaussian negative log-likelihood~\cite{nix1994mean}
+\begin{equation}
+\mathcal{L}_{\mathrm{NLL}} = \tfrac{1}{2}\log\sigma^2(x) + \frac{(y-\mu(x))^2}{2\sigma^2(x)},
+\end{equation}
+so that windows that are hard to predict can receive a large variance instead of a large squared error. The 90\% interval is $\mu \pm 1.645\,\sigma$.
+
+\textbf{Quantile head.} The network outputs three values, trained with the pinball loss~\cite{koenker1978regression} for the quantile levels $\tau \in \{0.05, 0.5, 0.95\}$,
+\begin{equation}
+\mathcal{L}_\tau(y,\hat q) = \max\bigl(\tau(y-\hat q),\, (\tau-1)(y-\hat q)\bigr).
+\end{equation}
+The median is the point estimate and $[\hat q_{0.05}, \hat q_{0.95}]$ the 90\% interval; the three outputs are sorted so that the quantiles never cross. Unlike the Gaussian head this makes no assumption about the shape of the predictive distribution, but it gives no standard deviation.
+
+Targets are scaled by the RUL cap ($y/125$) during training, and all predictions are converted back to cycles before evaluation.
+
+\subsection{Deep ensemble}
+A single network only expresses the noise in the data (aleatoric uncertainty); it does not know when it is extrapolating. A deep ensemble~\cite{lakshminarayanan2017simple} adds this model (epistemic) uncertainty: we train $M=5$ Gaussian TCNs that differ only in their random seed (initialisation and mini-batch order) and treat their predictions as an equal-weight mixture, whose mean and variance are
+\begin{equation}
+\mu_* = \frac{1}{M}\sum_{m=1}^{M}\mu_m, \qquad
+\sigma_*^2 = \frac{1}{M}\sum_{m=1}^{M}\bigl(\sigma_m^2 + \mu_m^2\bigr) - \mu_*^2 .
+\end{equation}
+The variance is the average member variance plus the spread of the member means, so disagreement between the members widens the interval. For the ablation we also report the ensemble of the first $M=3$ members.
+
+\subsection{Split conformal calibration}
+Nothing in the training of the heads above guarantees that a nominal 90\% interval covers 90\% of new engines. Split conformal prediction~\cite{vovk2005algorithmic,lei2018distribution,angelopoulos2021gentle} corrects this after training, with a held-out \emph{calibration} set and no assumption about the model. We split the validation engines of each subset in two halves \emph{by engine}: half A is used for early stopping of every network, half B only for calibration, so the calibration data never influences model selection. On the $n$ calibration windows we compute a non-conformity score $s_i$ and take
+\begin{equation}
+\hat q = \text{the } \lceil (n+1)(1-\alpha) \rceil\text{-th smallest } s_i, \qquad \alpha = 0.10 .
+\end{equation}
+For the Gaussian models (single network and ensembles) the score is the standardised error $s_i = |y_i-\mu_i|/\sigma_i$ and the calibrated interval is $\mu \pm \hat q\,\sigma$; this rescales $\sigma$ by $\hat q/1.645$, and we store the rescaled $\sigma$ so that the decision rules of Section~\ref{sec:decision} use the calibrated distribution. For the quantile model we use conformalised quantile regression~\cite{romano2019conformalized}: $s_i = \max(\hat q_{0.05,i}-y_i,\; y_i-\hat q_{0.95,i})$ and the interval becomes $[\hat q_{0.05}-\hat q,\; \hat q_{0.95}+\hat q]$, which widens ($\hat q>0$) or shrinks ($\hat q<0$) the interval by the same number of cycles on both sides. If calibration and test windows are exchangeable, the calibrated interval covers at least $1-\alpha$ of new windows.
+
+% Results: after the server runs, `python src/calibrate.py` and `python src/ablation.py` write
+% report/tables/conformal.tex, report/tables/ablation.tex and report/figures/conformal_coverage.png;
+% the results subsection is added then, with every number taken from runs/.
