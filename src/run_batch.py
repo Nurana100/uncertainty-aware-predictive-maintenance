@@ -3,6 +3,7 @@
 It calls the existing run(fd, seed=..., epochs=...) of the training scripts, so nobody has to change their code.
 
     python src/run_batch.py --models point gaussian quantile --subsets FD001 FD002 FD003 FD004 --seeds 42 43 44 45 46
+    python src/run_batch.py --models ensemble --seeds 42 43 44          # deep ensemble, 3 outer seeds
 
   --skip-existing   skip runs whose test file already exists, so a job that hit its time limit can simply be resubmitted
   --epochs N        epochs per run (default 30)
@@ -18,7 +19,8 @@ import traceback
 # model name -> (module with run(), folder name in runs/)
 MODELS = {"point": ("train_point", "point_tcn"),
           "gaussian": ("train_gaussian", "gaussian_tcn"),
-          "quantile": ("train_quantile", "quantile_tcn")}
+          "quantile": ("train_quantile", "quantile_tcn"),
+          "ensemble": ("train_ensemble", "gaussian_ensemble")}   # seed = outer seed, 5 members each
 
 
 def run_batch(models, subsets, seeds, epochs=30, skip_existing=False, out_root="runs",
