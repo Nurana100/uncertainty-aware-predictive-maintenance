@@ -4,3 +4,5 @@ __pycache__/
 *.pt
 logs/
 *.out
+/runs_fake
+/runs_fake_out
