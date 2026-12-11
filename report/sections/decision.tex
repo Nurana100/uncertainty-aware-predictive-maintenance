@@ -1,0 +1,39 @@
+\section{Maintenance Decisions}
+\label{sec:decision}
+
+\subsection{Cost model}
+At the cut-off of each test engine we choose between two actions. \emph{Servicing} the engine immediately costs $C_s$. \emph{Waiting} until the next inspection, $h$ cycles later, costs nothing if the engine survives, but a breakdown costs $C_f > C_s$ if the true remaining useful life $R$ is at most $h$:
+\begin{equation}
+  \mathrm{cost}(\text{service}) = C_s, \qquad
+  \mathrm{cost}(\text{wait}) = C_f \, \mathbf{1}[R \le h].
+  \label{eq:cost}
+\end{equation}
+We report costs in units of $C_s$ and vary the ratio $C_f / C_s \in \{2, 5, 10, 20\}$. The horizon is $h = 30$ cycles, with $h = 15$ and $h = 50$ as a sensitivity check. These values are illustrative assumptions, not measured costs.
+
+\subsection{Policies}
+If the predictive distribution is correct, waiting is cheaper in expectation exactly when $C_f \Pr(R \le h) < C_s$. The optimal rule is therefore
+\begin{equation}
+  \text{service} \iff \Pr(R \le h) > C_s / C_f .
+  \label{eq:bayes}
+\end{equation}
+We compare the following policies. The \emph{oracle} knows the true $R$ and services exactly the engines that would fail within $h$ cycles; it is a lower bound. \emph{Never service} and \emph{always service} are the trivial references. The \emph{point threshold} services if the predicted RUL is at most a threshold $\tau$. The \emph{lower-quantile threshold} services if the lower end of the 90\% prediction interval is at most $\tau$. The \emph{probability rule} applies Eq.~\eqref{eq:bayes} with the Gaussian predictive distribution, $\Pr(R \le h) = \Phi\big((h - \mu)/\sigma\big)$, and needs no tuning. The thresholds $\tau$ are tuned on the validation windows and never on the test set.
+
+\subsection{Results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/decision_cost.png}
+  \caption{Expected cost per engine against the cost ratio $C_f/C_s$ (horizon $h = 30$).}
+  \label{fig:decision}
+\end{figure}
+
+For the Gaussian TCN on FD001 at $h=30$, the point threshold had the lowest
+mean cost among the three prediction-based policies at $C_f/C_s=2$
+(0.340 per engine, averaged over five seeds).
+At ratio 5, the probability rule reduced the cost from 0.440 to 0.418
+relative to the point threshold, a 5\% saving.
+At ratios 10 and 20, the lower-quantile threshold was cheapest, with costs
+of 0.450 and 0.476 compared with 0.524 and 0.554 for the point threshold.
+
+\subsection{Limitations}
+The decision is made once, at the cut-off of each engine, and the cut-off positions of the test engines are fixed by the data set. The costs and the horizon are illustrative, the data are simulated, and the thresholds are tuned on a small number of validation engines. The probability rule is only as good as the predicted uncertainty; if the uncertainty carries no information beyond the predicted RUL, it cannot beat a tuned threshold.

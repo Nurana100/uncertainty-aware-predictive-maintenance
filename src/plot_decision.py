@@ -50,12 +50,26 @@ if __name__ == "__main__":
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--csv", nargs="*", default=[])
     ap.add_argument("--out", default="report/figures/decision_cost.png")
+    ap.add_argument("--model", help="for decision_all.csv: plot only this model, e.g. gaussian_tcn")
+    ap.add_argument("--subset", help="for decision_all.csv: plot only this subset, e.g. FD001")
+    ap.add_argument("--h", type=int, help="for decision_all.csv: plot only this horizon")
     a = ap.parse_args()
     if a.demo:
         val, test = demo_data(n_val=20000, n_test=40000, seed=1)
         df, title = sweep(val, test, h=30), "DEMO (fake predictions)"
         a.out = a.out.replace("decision_cost", "decision_cost_DEMO")
     else:
-        df, title = pd.concat([pd.read_csv(p) for p in a.csv]), ""
+        df = pd.concat([pd.read_csv(p) for p in a.csv])
+        for col, val in (("model", a.model), ("subset", a.subset), ("h", a.h)):
+            if val is not None and col in df:
+                df = df[df[col] == val]
+        # never average different models / subsets / horizons into one line without saying so
+        for col in ("model", "subset", "h"):
+            if col in df and df[col].nunique() > 1:
+                raise SystemExit(f"The data contain several values of '{col}': {sorted(df[col].unique())}. "
+                                 f"Choose one with --{col}.")
+        title = ", ".join(str(df[c].iloc[0]) for c in ("model", "subset") if c in df and len(df))
+        if "h" in df and len(df):
+            title += f" (h = {df['h'].iloc[0]})"
     plot(df, a.out, title)
     print("Saved", a.out)
