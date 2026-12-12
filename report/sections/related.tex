@@ -1,0 +1,8 @@
+\section{Related Work}
+\label{sec:related}
+
+The C-MAPSS benchmark~\cite{saxena2008damage} is the standard testbed for remaining useful life (RUL) prediction. Deep models trained on it include convolutional networks applied to time windows of sensor data~\cite{li2018remaining} and LSTM networks~\cite{zheng2017long}, which report point estimates of RUL. Temporal convolutional networks~\cite{bai2018empirical} are a general sequence architecture that matches or outperforms recurrent networks on many tasks, which makes them a natural baseline here.
+
+Several methods add uncertainty estimates to neural predictions. A network can predict a mean and a variance and be trained with a Gaussian likelihood~\cite{nix1994mean}, or predict quantiles directly using the pinball loss~\cite{koenker1978regression}. Deep ensembles~\cite{lakshminarayanan2017simple} average several independently trained networks, and MC dropout~\cite{gal2016dropout} keeps dropout active at test time as an approximate Bayesian method. Conformal prediction~\cite{vovk2005algorithmic,angelopoulos2021gentle} wraps any model to give intervals with a distribution-free coverage guarantee, using held-out calibration data in its split form~\cite{lei2018distribution}, and conformalized quantile regression~\cite{romano2019conformalized} combines it with quantile models.
+
+Prediction intervals are usually judged by coverage and width, but less work asks whether calibrated RUL distributions lead to lower maintenance cost. This project compares Gaussian, quantile, ensemble, MC dropout and conformal methods on all four C-MAPSS subsets, and tests whether uncertainty-aware maintenance policies reduce expected cost compared with policies that use point predictions.
